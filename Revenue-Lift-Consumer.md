@@ -1,10 +1,9 @@
-h2 Overview
+## Overview
 
-h3 Source of SQS messages:
+### Source of SQS messages:
 The classified revenue lift contacts are queued to **revenueLiftEvents** SQS queue for processing, during `contact_run` setp of `LENS run process`.
 
-h3 Revenue lift consumer:
-
+### Revenue lift consumer:
 An ECS service `insight_revenue_lift_consumer`, which runs the `revenue lift consumer`, consumes messages from `revenueLiftEvents` SQS queue and processes them.
 
 When a message is queued, `getMessage()` method present in `revenue_lift_consumer.js` is called.
