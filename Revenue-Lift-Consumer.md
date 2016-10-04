@@ -1,7 +1,7 @@
 ## Overview
 
 ### Revenue Lift SQS messages:
-During `contact_run` step of LENS process, the classified revenue contacts are queued to `revenueLiftEvents` SQS queue for processing.
+During **contact_run** step of **LENS process**, the classified revenue contacts are queued to **revenueLiftEvents** SQS queue for processing.
 
 sample SQS message :
 
