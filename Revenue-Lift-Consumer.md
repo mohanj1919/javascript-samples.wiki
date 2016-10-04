@@ -50,30 +50,30 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
       Example payload : 
 
           var payload = {
-	      bcid: bcid,
-              contactId: result.contact.id,
-              contactEmail: result.contact.email,
-              txnDate: txnDateStr,
-              when: campaign.when,
-              amount:amount,
-              timezone: result.account.timezone_id,
-              accountId:result.contact.account_id,
-              corporateAccountId: result.managing_account.id,
-              emailTemplate: campaign.log.emailTemplate
-            };
-            if(campaign.type === 'automation') {
-              _.extend(payload, {
-                ruleId: campaign.id,
-                ruleName: campaign.name,
-                ruleAction: campaign.action,
-                executorId: campaign.log.executorId
-              });
-            } else {
-              _.extend(payload, {
-                blastId: campaign._id,
-                blastName: campaign.name
-              });
-            }
+            bcid: bcid,
+            contactId: result.contact.id,
+            contactEmail: result.contact.email,
+            txnDate: txnDateStr,
+            when: campaign.when,
+            amount:amount,
+            timezone: result.account.timezone_id,
+            accountId:result.contact.account_id,
+            corporateAccountId: result.managing_account.id,
+            emailTemplate: campaign.log.emailTemplate
+          };
+          if(campaign.type === 'automation') {
+            _.extend(payload, {
+              ruleId: campaign.id,
+              ruleName: campaign.name,
+              ruleAction: campaign.action,
+              executorId: campaign.log.executorId
+            });
+          } else {
+            _.extend(payload, {
+              blastId: campaign._id,
+              blastName: campaign.name
+            });
+          }
 
     * Each payload is then sent to Keen.io by calling `addEvent()` method of Keen instance. `ProjectId` and `WriteKey` are required to send data to Keen.
 
@@ -81,26 +81,26 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
 
       Sample dynamo object : 
 
-      var item = {
-          'email':          {'S': obj.contactEmail + ''},
-          'txnDate':        {'S': obj.txnDate + ''},
-          'bcid':           {'S': obj.bcid + ''},
-          'emailTemplate':  {'S': obj.emailTemplate + ''},
-          'contactId':      {'N': obj.contactId + ''},
-          'accountId':      {'N': obj.accountId + ''},
-          'corporateAccountId': {'N': obj.corporateAccountId + ''},
-          'amount':         {'N': obj.amount + ''}
-        };
+          var item = {
+              'email':          {'S': obj.contactEmail + ''},
+              'txnDate':        {'S': obj.txnDate + ''},
+              'bcid':           {'S': obj.bcid + ''},
+              'emailTemplate':  {'S': obj.emailTemplate + ''},
+              'contactId':      {'N': obj.contactId + ''},
+              'accountId':      {'N': obj.accountId + ''},
+              'corporateAccountId': {'N': obj.corporateAccountId + ''},
+              'amount':         {'N': obj.amount + ''}
+            };
 
-        if(obj.blastId) {
-          _.extend(item, {
-            'blastId': {'S': obj.blastId + ''}
-          });
-        }
+            if(obj.blastId) {
+              _.extend(item, {
+                'blastId': {'S': obj.blastId + ''}
+              });
+            }
 
-        if(obj.ruleId && obj.executorId) {
-          _.extend(item, {
-            'ruleId': {'N': obj.ruleId + ''},
-            'executorId': {'N': obj.executorId + ''}
-          });
-        }
+            if(obj.ruleId && obj.executorId) {
+              _.extend(item, {
+                'ruleId': {'N': obj.ruleId + ''},
+                'executorId': {'N': obj.executorId + ''}
+              });
+            }
