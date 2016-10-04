@@ -1,6 +1,6 @@
 ## Overview
 
-### Revenue Lift SQS messages:
+### Source of revenue Lift SQS messages:
 During **contact_run** step of **LENS process**, the classified revenue contacts are queued to **revenueLiftEvents** SQS queue for processing.
 
 sample SQS message :
@@ -104,3 +104,7 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
                 'executorId': {'N': obj.executorId + ''}
               });
             }
+
+    * After the `save()` method is executed the message is deleted from the queue.
+
+    * After the initial ten messages are processed, the next ten messages are taken from the queue and processed by following steps 2-5.
