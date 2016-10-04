@@ -75,3 +75,32 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
               });
             }
 
+    * Each payload is then sent to Keen.io by calling `addEvent()` method of Keen instance. `ProjectId` and `WriteKey` are required to send data to Keen.
+
+    * Revenue object is logged into DynamoDB table, "revenue_lift_log". 
+
+      Sample dynamo object : 
+
+        var item = {
+          'email':          {'S': obj.contactEmail + ''},
+          'txnDate':        {'S': obj.txnDate + ''},
+          'bcid':           {'S': obj.bcid + ''},
+          'emailTemplate':  {'S': obj.emailTemplate + ''},
+          'contactId':      {'N': obj.contactId + ''},
+          'accountId':      {'N': obj.accountId + ''},
+          'corporateAccountId': {'N': obj.corporateAccountId + ''},
+          'amount':         {'N': obj.amount + ''}
+        };
+
+        if(obj.blastId) {
+          _.extend(item, {
+            'blastId': {'S': obj.blastId + ''}
+          });
+        }
+
+        if(obj.ruleId && obj.executorId) {
+          _.extend(item, {
+            'ruleId': {'N': obj.ruleId + ''},
+            'executorId': {'N': obj.executorId + ''}
+          });
+        }
