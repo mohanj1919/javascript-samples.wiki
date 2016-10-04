@@ -15,7 +15,7 @@ This worker executes the [getMessage()](https://github.com/Bridg/bridg-insight/b
 When a message is queued, `getMessage()` method processes the contents of message by invoking [onMessage()](https://github.com/Bridg/bridg-insight/blob/develop/revenue-lift-consumer.js#L56) function
 Each SQS message contain details of a transaction and contact details.
 
-Automation and Blast emails received by a contact are fetched from dynamoDB table called "email_campaign_log" and are processed and saved to Keen.io and DynamoDB table called "revenue_lift_log".
+Automation and Blast emails received by a contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log) and processed and then saved to Keen.io and DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log).
 
 ### Detailed flow of actions when processing revenue lift messages
 
