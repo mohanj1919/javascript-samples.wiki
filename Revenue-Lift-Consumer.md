@@ -27,7 +27,15 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
 
 4. Below are the actions performed inside the `save() method`:
 
-    * Contact is fetched by using bcid present in message by calling “/contact/bcid/:bcid” endpoint in bridg contacts API.
+    * Contact is fetched by using bcid present in message by using `/contact/bcid/:bcid` endpoint in bridg contacts API.
+
+    * Account details are fetched by using the AccountID present in contact by using `/account/:accountId` in bridg accounts API.
+
+    * Following validations are performed on a contact
+
+        * Check against black list of emails. If the email of the contact is blacklisted then the contact is skipped from processing. For now there is only one email in the blacklisted emails, ['noemail@panerabread.com'].
+
+        * Check if previously logged in DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log). If the email of the contact is previously logged in the DynamoDB table `revenue_lift_log`, then the contact is skipped from processing as the revenue is already attributed for this email.
 
 
 
