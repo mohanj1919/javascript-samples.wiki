@@ -1,7 +1,11 @@
 ## Overview
 
 ### Revenue Lift SQS messages:
-When LENS is run for a client, during `contact_run` step the classified revenue contacts are queued to `revenueLiftEvents` SQS queue for processing
+During `contact_run` step of LENS process, the classified revenue contacts are queued to `revenueLiftEvents` SQS queue for processing.
+
+sample SQS message :
+
+`{"amount":1.3,"account":"12345","accountId":"12345","bcid":"XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX","txnDate":"2012-09-30T16:42:00Z"}`
 
 ### Revenue Lift Consumer:
 An ECS service `insight_revenue_lift_consumer`, which runs the `revenue lift consumer`, consumes messages from `revenueLiftEvents` SQS queue and processes them.
