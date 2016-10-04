@@ -81,7 +81,7 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
 
       Sample dynamo object : 
 
-        var item = {
+      var item = {
           'email':          {'S': obj.contactEmail + ''},
           'txnDate':        {'S': obj.txnDate + ''},
           'bcid':           {'S': obj.bcid + ''},
