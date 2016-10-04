@@ -36,6 +36,42 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
         * Check against black list of emails. If the email of the contact is blacklisted then the contact is skipped from processing. For now there is only one email in the blacklisted emails, ['noemail@panerabread.com'].
 
         * Check if previously logged in DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log). If the email of the contact is previously logged in the DynamoDB table `revenue_lift_log`, then the contact is skipped from processing as the revenue is already attributed for this email.
+    
+    * Managing account of the contact is fetched by using accountID of the contact by calling `/account/parent` bridg API.
 
+    * All emails received by this contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log) 
 
+    * The emails are filtered to include only blast and automation campaigns. 
+
+    * The filtered emails are further filtered to include emails which are sent in the last seven days. Currently seven days is the default threshold of transaction.
+
+    * All Automations and Blasts associated with emails are fetched and saved to Keen.io and Revenue Log by creating payloads for Automatios and Blasts.
+
+      Example payload : 
+
+          var payload = {
+	      bcid: bcid,
+              contactId: result.contact.id,
+              contactEmail: result.contact.email,
+              txnDate: txnDateStr,
+              when: campaign.when,
+              amount:amount,
+              timezone: result.account.timezone_id,
+              accountId:result.contact.account_id,
+              corporateAccountId: result.managing_account.id,
+              emailTemplate: campaign.log.emailTemplate
+            };
+            if(campaign.type === 'automation') {
+              _.extend(payload, {
+                ruleId: campaign.id,
+                ruleName: campaign.name,
+                ruleAction: campaign.action,
+                executorId: campaign.log.executorId
+              });
+            } else {
+              _.extend(payload, {
+                blastId: campaign._id,
+                blastName: campaign.name
+              });
+            }
 
