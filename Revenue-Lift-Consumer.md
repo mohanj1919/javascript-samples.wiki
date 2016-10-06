@@ -5,15 +5,15 @@ During **contact_run** step of **LENS process**, the classified revenue contacts
 
 ### Contact_run step in LENS process
 
-[contact_run](https://github.com/Bridg/bridg-esp/blob/master/lens/bin/contact_run) processing steps: 
+[contact_run](https://github.com/Bridg/bridg-esp/blob/master/lens/bin/contact_run) processing steps:
 
-Hereinafter `s3://bridg-lens/tmp/${client_code}/custtxn/` is referred by `$custtxn`, 
+Hereinafter `s3://bridg-lens/tmp/${client_code}/custtxn/` is referred as `$custtxn`,
 
-`s3://bridg-lens/tmp/${client_code}/contacttxn/` is referred by `$contacttxn`,
+`s3://bridg-lens/tmp/${client_code}/contacttxn/` is referred as `$contacttxn`,
 
-`s3://bridg-contact/${client_code}/reports/${run_id}/updated_contacts` is referred by `$updated_contacts`
+`s3://bridg-contact/${client_code}/reports/${run_id}/updated_contacts` is referred as `$updated_contacts`
 
-1. gets `lens/contact_run/suppress` client configuration from Dynamo db. If the `lens/contact_run/suppress` value is set! 
+1. gets `lens/contact_run/suppress` client configuration from Dynamo db. If the `lens/contact_run/suppress` value is set!
 do nothing and return. else proceed.
 
 2. gets the `bcid_by_cif.db.gz` file of the client, for which LENS is running, from S3 `s3://bridg-contact/${client_code}/bcid_by_cif.db.gz` saves into `$bcid_by_cif_local` variable
@@ -41,12 +41,15 @@ example call : `parallel --retries 3 "fromfile {} | txn_contactizer -b $bcid_by_
 example call : parallel -q --retries 3 bash -o pipefail -c "fromfile {} | lens_classify_revenue_lift -c $client_code" ::: $(listdir $contacttxn/) | tofile $classified_revenue_lift
 
     * Fetch config for the client
-    * File is processed as follows 
-  7.2.1. gets the data from the file
-  7.2.2. checks wether the data is ordered by "cus" and "date" (example cus: 001cff5b-ef39-4f8d-897d-756970601aa3 (first column), dt: 2015-07-29T15:38:00 (second column))
-  7.2.3. set start_date to 5 days before LENS run date. set end_date to one day before LENS run date.
-  7.2.4. if the transaction date (i.e, dt) of each record is in between start_date and end_date (start_date and end_date are set in 2.3 step), then write the revenue lift contact, else skip and move to next record.
+    * File is processed as follows
+        * gets the data from the file
+        * checks wether the data is ordered by **cus** and **date** 
 
+        `sample cus: 001cff5b-ef39-4f8d-897d-756970601aa3 (first column), dt: 2015-07-29T15:38:00 (second column))`
+        * set start_date to 5 days before LENS run date. set end_date to one day before LENS run date.
+        * if the transaction date (i.e, dt) of each record is in between start_date and end_date (start_date and end_date are set in 2.3 step), then write the revenue lift contact, else skip and move to next record.
+
+8. Queue the revene lift messages to SQS queue
 
 sample SQS message :
 
@@ -78,12 +81,12 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
         * Check against black list of emails. If the email of the contact is blacklisted then the contact is skipped from processing. For now there is only one email in the blacklisted emails, ['noemail@panerabread.com'].
         * Check if previously logged in DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log). If the email of the contact is previously logged in the DynamoDB table `revenue_lift_log`, then the contact is skipped from processing as the revenue is already attributed for this email.
     * Managing account of the contact is fetched by using accountID of the contact by calling `/account/parent` bridg API.
-    * All emails received by this contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log) 
-    * The emails are filtered to include only blast and automation campaigns. 
+    * All emails received by this contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log)
+    * The emails are filtered to include only blast and automation campaigns.
     * The filtered emails are further filtered to include emails which are sent in the last seven days. Currently seven days is the default threshold of transaction.
     * All Automations and Blasts associated with emails are fetched and saved to Keen.io and Revenue Log by creating payloads for Automatios and Blasts.
 
-      Example payload : 
+      Example payload :
 
           var payload = {
             bcid: bcid,
@@ -112,9 +115,9 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
           }
 
     * Each payload is then sent to Keen.io by calling `addEvent()` method of Keen instance. `ProjectId` and `WriteKey` are required to send data to Keen.
-    * Revenue object is logged into DynamoDB table, "revenue_lift_log". 
+    * Revenue object is logged into DynamoDB table, "revenue_lift_log".
 
-      Sample dynamo object : 
+      Sample dynamo object :
 
           var item = {
               'email':          {'S': obj.contactEmail + ''},
