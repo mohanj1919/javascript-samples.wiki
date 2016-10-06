@@ -8,9 +8,9 @@ contact_run step of LENS process pushes revenue lift messages to SQS queue.
 
 Following are the variables used in contact_run process
 
-* `s3://bridg-lens/tmp/${client_code}/custtxn/` is referred as `$custtxn`,
-* `s3://bridg-lens/tmp/${client_code}/contacttxn/` is referred as `$contacttxn`,
-* `s3://bridg-contact/${client_code}/reports/${run_id}/updated_contacts` is referred as `$updated_contacts`
+  * `s3://bridg-lens/tmp/${client_code}/custtxn/` is referred as `$custtxn`,
+  * `s3://bridg-lens/tmp/${client_code}/contacttxn/` is referred as `$contacttxn`,
+  * `s3://bridg-contact/${client_code}/reports/${run_id}/updated_contacts` is referred as `$updated_contacts`
 
 1. gets `lens/contact_run/suppress` client configuration from Dynamo db. If the `lens/contact_run/suppress` value is set!
 do nothing and return. else proceed.
