@@ -72,9 +72,7 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
 3. If the message is successfully parsed into JSON then `save()` method in [customer-campaign-revenue.js](https://github.com/Bridg/bridg-insight/blob/develop/lib/customer-campaign-revenue.js) is called by passing the message as parameter.
 
 4. Below are the actions performed inside the `save() method`:
-
     * Contact is fetched by using bcid present in message by using `/contact/bcid/:bcid` endpoint in bridg contacts API.
-
     * Account details are fetched by using the AccountID present in contact by using `/account/:accountId` in bridg accounts API.
     * Following validations are performed on a contact
         * Check against black list of emails. If the email of the contact is blacklisted then the contact is skipped from processing. For now there is only one email in the blacklisted emails, ['noemail@panerabread.com'].
@@ -83,7 +81,6 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
     * All emails received by this contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log) 
     * The emails are filtered to include only blast and automation campaigns. 
     * The filtered emails are further filtered to include emails which are sent in the last seven days. Currently seven days is the default threshold of transaction.
-
     * All Automations and Blasts associated with emails are fetched and saved to Keen.io and Revenue Log by creating payloads for Automatios and Blasts.
 
       Example payload : 
@@ -115,7 +112,6 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
           }
 
     * Each payload is then sent to Keen.io by calling `addEvent()` method of Keen instance. `ProjectId` and `WriteKey` are required to send data to Keen.
-
     * Revenue object is logged into DynamoDB table, "revenue_lift_log". 
 
       Sample dynamo object : 
@@ -145,5 +141,4 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
             }
 
     * After the `save()` method is executed the message is deleted from the queue.
-
     * After the initial ten messages are processed, the next ten messages are taken from the queue and processed by following steps 2-4.
