@@ -21,8 +21,7 @@ It also classifies the revenue lift contacts and pushes these into SQS queues.
 2. lens_classify_revenue_lift: 
     * It checks whether the transaction records are ordered by bcid and transaction date. If not ordered then throws "sequence is not ordered" error and moves to next file. If ordered then processes the file contents.
     * All records which have transaction date within 5 days from the LENS run date are put into `s3://bridg-contact/${client_code}/reports/${run_id}/classified_revenue_lift` file
-
-Each record is in `classified_revenue_lift` file in the following format:
+    * Each record is in `classified_revenue_lift` file in the following format:
     {
       'accountId': account_id,
       'bcid': bcid,
