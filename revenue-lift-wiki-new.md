@@ -125,9 +125,7 @@ These contacts are processed and saved to Keen.io and DynamoDB table [revenue_li
 
 Message Revenue option in [automation](http://app.bridg.com/automation) screen calculates the revenue per contact. **Message Revenue** action fetches the revenue details from `getCampaignRevenueAnalyticsNew` endpoint of bridg analytics API.
 
-`Response from getCampaignRevenueAnalyticsNew endpoint : 
-
-[{"revenue":62760.65000000001,"ruleId":465,"customerCount":3458},{"revenue":26035.260000000002,"ruleId":466,"customerCount":1321}]`
+`Response from getCampaignRevenueAnalyticsNew endpoint - [{"revenue":62760.65000000001,"ruleId":465,"customerCount":3458},{"revenue":26035.260000000002,"ruleId":466,"customerCount":1321}]`
 
 * The `getCampaignRevenueAnalyticsNew` end point calls on keen.io to fetch the revenue and customers details for the given period.
 
