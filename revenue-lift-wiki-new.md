@@ -16,51 +16,50 @@ It processes the files present in S3 (`s3://bridg-lens/tmp/${client_code}/custtx
 It also classifies the revenue lift contacts and pushes these into SQS queues.
 
 1. txn_contactizer: 
-
-    It initializes the bcid for each record present in each file of S3 (`s3://bridg-lens/tmp/${client_code}/custtxn`). 
-    Then puts the modified files in S3 (`s3://bridg-lens/tmp/${client_code}/contacttxn/`)
+      It initializes the bcid for each record present in each file of S3 (`s3://bridg-lens/tmp/${client_code}/custtxn`). Then puts the modified files in S3 (`s3://bridg-lens/tmp/${client_code}/contacttxn/`)
 
 2. lens_classify_revenue_lift: 
-    
-    It checks for the transaction records are ordered by bcid and transaction date. 
-
-    All records which have transaction date within 5 days from the LENS run date are put into `s3://bridg-contact/${client_code}/reports/${run_id}/classified_revenue_lift` file.
-
-    Each record is in `classified_revenue_lift` file in the following format:
+    * It checks for the transaction records are ordered by bcid and transaction date. If not ordered then throws "sequence is not ordered" error and moves to next file. If ordered then processes the file contents.
+    * All records which have transaction date within 5 days from the LENS run date are put into `s3://bridg-contact/${client_code}/reports/${run_id}/classified_revenue_lift` file
+    * Records in `classified_revenue_lift` is in the following format:
           
           {
-            'accountId': account_id,
-            'bcid': bcid,
-            'txnDate': t.dt,
-            'amount': t.amount
+            'accountId': <account_id>,
+            'bcid': <bcid>,
+            'txnDate': <transaction_date>,
+            'amount': <transaction_amount>
           }
 
 3. push to SQS:
   * Read data from `s3://bridg-contact/${client_code}/reports/${run_id}/classified_revenue_lift` file and push the revenue lift contacts into SQS queue [revenueLiftEvents](https://sqs.us-west-2.amazonaws.com/992345807264/revenueLiftEvents)
-  * sample SQS message : `{"amount":1.3,"account":"12345","accountId":"12345","bcid":"XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX","txnDate":"2012-09-30T16:42:00Z"}`
+  * SQS message : `{"amount":1.3,"account":"12345","accountId":"12345","bcid":"XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX","txnDate":"2012-09-30T16:42:00Z"}`
 
-## Consumer: 
+## Consumer
 
-An ECS service `insight_revenue_lift_consumer`, which runs the `revenue_lift_consumer` worker, consumes messages from `revenueLiftEvents` SQS queue and processes them. Each SQS message contains transaction and contact details.
+An ECS service `insight_revenue_lift_consumer` runs the `revenue_lift_consumer` worker which consumes messages from `revenueLiftEvents` SQS queue to process.
 
-When a message is queued, [getMessage()](https://github.com/Bridg/bridg-insight/blob/develop/revenue-lift-consumer.js#L137) method processes the contents of message by invoking [onMessage()](https://github.com/Bridg/bridg-insight/blob/develop/revenue-lift-consumer.js#L56) function
+Each SQS message contains transaction and contact details.
 
-Automation and Blast emails received by a contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log) and processed and then saved to Keen.io and DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log).
+When a message is queued, [getMessage()](https://github.com/Bridg/bridg-insight/blob/develop/revenue-lift-consumer.js#L137) method processes the contents of message by invoking [onMessage()](https://github.com/Bridg/bridg-insight/blob/develop/revenue-lift-consumer.js#L56) function.
 
-### validate message:
+Automation and Blast emails received by a contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log).
 
-* Fetched the contact by using bcid present in message by using `/contact/bcid/:bcid` endpoint in bridg contacts API.
+These contacts are processed and saved to Keen.io and DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log).
+
+### validate message
+
+* Fetches the contact in SQS message by using `/contact/bcid/:bcid` endpoint in bridg contacts API.
 
 * Validate the contact with following conditions: 
     * Check against black list of emails. If the email of the contact is blacklisted then the contact is skipped from processing. For now there is only one email in the blacklisted emails, ['noemail@panerabread.com'].
-    * Check if previously logged in DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log). If the email of the contact is previously logged in the DynamoDB table `revenue_lift_log`, then the contact is skipped from processing as the revenue is already attributed for this email.
+    * Check if the contact is previously logged in DynamoDB table [revenue_lift_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=revenue_lift_log). If it is logged then the contact is skipped from processing as the revenue is already attributed for this email.
 
 ### preapare payload for keen and dynamo
 
-* All emails received by this contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log)
-    * Blast and automation campaign emails are filtered from the emails.
-    * These emails are further filtered to get emails which are sent in the last seven days. Currently seven days is the default threshold of transaction.
-    * All Automations and Blasts associated with emails are fetched and saved to Keen.io and Revenue Log by creating payloads for Automatios and Blasts.
+* All emails received by a contact are fetched from dynamoDB table [email_campaign_log](https://us-west-2.console.aws.amazon.com/dynamodb/home?region=us-west-2#tables:selected=email_campaign_log)
+    * Blast and automation campaign emails are filtered from the received emails.
+    * These emails are further filtered to get emails which are sent in the last seven days. (Currently seven days is the default threshold of transaction).
+    * These filtered emails are saved to Keen.io and Revenue Log by creating payloads for Automations and Blasts.
 
       Example payload :
 
@@ -90,32 +89,35 @@ Automation and Blast emails received by a contact are fetched from dynamoDB tabl
             });
           }
 
-    * Each payload is then sent to Keen.io by calling `addEvent()` method of Keen instance. `ProjectId` and `WriteKey` are required to send data to Keen.
-    * Revenue object is logged into DynamoDB table, "revenue_lift_log".
+### save to dynamo and keen
 
-      Sample dynamo object :
+* Each payload is sent to Keen.io by calling `addEvent()` method of Keen instance.
+* Revenue object is logged into DynamoDB table, `revenue_lift_log`
 
-          var item = {
-              'email':          {'S': obj.contactEmail + ''},
-              'txnDate':        {'S': obj.txnDate + ''},
-              'bcid':           {'S': obj.bcid + ''},
-              'emailTemplate':  {'S': obj.emailTemplate + ''},
-              'contactId':      {'N': obj.contactId + ''},
-              'accountId':      {'N': obj.accountId + ''},
-              'corporateAccountId': {'N': obj.corporateAccountId + ''},
-              'amount':         {'N': obj.amount + ''}
-            };
+  Sample dynamo object :
 
-            if(obj.blastId) {
-              _.extend(item, {
-                'blastId': {'S': obj.blastId + ''}
-              });
-            }
+      var item = {
+          'email':          {'S': obj.contactEmail + ''},
+          'txnDate':        {'S': obj.txnDate + ''},
+          'bcid':           {'S': obj.bcid + ''},
+          'emailTemplate':  {'S': obj.emailTemplate + ''},
+          'contactId':      {'N': obj.contactId + ''},
+          'accountId':      {'N': obj.accountId + ''},
+          'corporateAccountId': {'N': obj.corporateAccountId + ''},
+          'amount':         {'N': obj.amount + ''}
+        };
 
-            if(obj.ruleId && obj.executorId) {
-              _.extend(item, {
-                'ruleId': {'N': obj.ruleId + ''},
-                'executorId': {'N': obj.executorId + ''}
-              });
-            }
+        if(obj.blastId) {
+          _.extend(item, {
+            'blastId': {'S': obj.blastId + ''}
+          });
+        }
+
+        if(obj.ruleId && obj.executorId) {
+          _.extend(item, {
+            'ruleId': {'N': obj.ruleId + ''},
+            'executorId': {'N': obj.executorId + ''}
+          });
+        }
+
 
