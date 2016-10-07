@@ -16,7 +16,8 @@ It processes the files present in S3 (`s3://bridg-lens/tmp/${client_code}/custtx
 It also classifies the revenue lift contacts and pushes these into SQS queues.
 
 1. txn_contactizer: 
-    * It initializes the bcid for each record present in each file of S3 (`s3://bridg-lens/tmp/${client_code}/custtxn`).            Then puts the modified files in S3 (`s3://bridg-lens/tmp/${client_code}/contacttxn/`)
+    * It initializes the bcid for each record present in each file of S3 (`s3://bridg-lens/tmp/${client_code}/custtxn`).
+    * Then puts the modified files in S3 (`s3://bridg-lens/tmp/${client_code}/contacttxn/`)
 
 2. lens_classify_revenue_lift: 
     * It checks for the transaction records are ordered by bcid and transaction date. If not ordered then throws "sequence is not ordered" error and moves to next file. If ordered then processes the file contents.
