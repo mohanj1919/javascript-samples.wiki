@@ -30,11 +30,9 @@ It also classifies the revenue lift contacts and pushes these into SQS queues.
             'amount': t.amount
           }
 
-3. push to SQS
-
-Read data from `s3://bridg-contact/${client_code}/reports/${run_id}/classified_revenue_lift` file and push the revenue lift contacts into SQS queue [revenueLiftEvents](https://sqs.us-west-2.amazonaws.com/992345807264/revenueLiftEvents)
-
-sample SQS message : `{"amount":1.3,"account":"12345","accountId":"12345","bcid":"XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX","txnDate":"2012-09-30T16:42:00Z"}`
+3. push to SQS:
+  * Read data from `s3://bridg-contact/${client_code}/reports/${run_id}/classified_revenue_lift` file and push the revenue lift contacts into SQS queue [revenueLiftEvents](https://sqs.us-west-2.amazonaws.com/992345807264/revenueLiftEvents)
+  * sample SQS message : `{"amount":1.3,"account":"12345","accountId":"12345","bcid":"XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX","txnDate":"2012-09-30T16:42:00Z"}`
 
 ## Consumer: 
 
