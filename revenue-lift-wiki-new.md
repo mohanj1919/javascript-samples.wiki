@@ -5,10 +5,7 @@
 
 ### lens_run
 
-lens_run step fetches data from txn table (for the client from hive), partitions the customers transactions and puts data into S3 (`s3://bridg-lens/tmp/${client_code}/custtxn`) :
-    * Reads data from txn table
-    * `lens_customer_partitioner` step of lens_run 
-    * lens_run step of LENS process reads data from txn table and puts files into S3 `s3://bridg-lens/tmp/${client_code}/custtxn`
+lens_run step fetches data from txn table (for the client from hive), partitions the customers transactions and puts data into S3 (`s3://bridg-lens/tmp/${client_code}/custtxn`)
 
 ### contact_run
 
