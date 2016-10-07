@@ -121,4 +121,46 @@ These contacts are processed and saved to Keen.io and DynamoDB table [revenue_li
           });
         }
 
+## Message Revenue Calculation in [app.bridg.com](http://app.bridg.com/automation)
+
+1. Message Revenue option in [automation](http://app.bridg.com/automation) screen calculates the revenue per contact. **Message Revenue** action fetches the revenue details from `getCampaignRevenueAnalyticsNew` endpoint of bridg analytics API.
+
+Sample response from `getCampaignRevenueAnalyticsNew` : 
+
+[{"revenue":62760.65000000001,"ruleId":465,"customerCount":3458},{"revenue":26035.260000000002,"ruleId":466,"customerCount":1321}]
+
+2. The `getCampaignRevenueAnalyticsNew` end point calls on keen.io to fetch the revenue and customers details for the given period
+
+  Following is the query/filters used to fetch data from keen.io : 
+
+      var filter = [{
+        'property_name': 'corporateAccountId',
+        'operator': 'eq',
+        'property_value' : req.account_id
+      },
+      {
+        'property_name': refIdName,
+        'operator': 'in',
+        'property_value' : refIds
+      }];
+
+      var revenueSumQuery = new Keen.Query('sum', {
+        eventCollection: config.analytics.revenueLift,
+        groupBy: [refIdName],
+        targetProperty: 'amount',
+        max_age: 60*60*2,
+        timeframe: timeframe || 'this_month',
+        filters: filter
+      });
+
+      var customerCountQuery = new Keen.Query('count', {
+        eventCollection: config.analytics.revenueLift,
+        groupBy: [refIdName],
+        max_age: 60*60*2,
+        timeframe: timeframe || 'this_month',
+        filters: filter
+      });
+
+3. In [automation](http://app.bridg.com/automation) screen, on receiving the response from bridg analytics API, revenue per customer is calculated as : 
+    * revenue per customer = revenue/customerCount (values from analytics API)
 
